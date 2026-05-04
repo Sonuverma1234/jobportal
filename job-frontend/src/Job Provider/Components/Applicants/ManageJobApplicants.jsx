@@ -1,0 +1,123 @@
+import React, { useState, useEffect } from "react";
+import { Row, Col, Table, Container } from "react-bootstrap";
+import { useParams } from "react-router-dom";
+import axios from "axios";
+import TableFooter from "../Table/TableFooter";
+import useTable from "../Hooks/useTable";
+
+import SpinnerComponent from "../../../components/UI/SpinnerComponent";
+import classes from "./ApplicantTab.module.css";
+import ManageApplicantItem from "./ManageApplicantItem";
+
+import Config from "../../../config/Config.json"; // ✅ FIX ADDED
+
+let applicantsdata = [];
+
+const ManageJobApplicants = () => {
+  const [page, setPage] = useState(1);
+  const [applicantsData, setApplicantsData] = useState([]);
+  const [showSpinner, setShowSpinner] = useState(true);
+  const [action, setAction] = useState(false);
+
+  const { slice, range } = useTable(applicantsData, page, 5);
+
+  const params = useParams();
+  const jobId = params.jobId;
+
+  const token = localStorage.getItem("token");
+
+  useEffect(() => {
+    axios
+      .get(
+        `${Config.SERVER_URL}provider/view-applicants/${jobId}`, // ✅ FIXED
+        {
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+        }
+      )
+      .then((response) => {
+        const data = response.data.applicants;
+        setShowSpinner(false);
+        applicantsdata = [...data];
+        setApplicantsData(data);
+      })
+      .catch((err) => {
+        setShowSpinner(false);
+        console.log(err);
+      });
+  }, [jobId, action, token]);
+
+  const searchApplicantHandler = (event) => {
+    setApplicantsData(
+      applicantsdata.filter((applicant) =>
+        applicant.userId.name
+          .toLowerCase()
+          .includes(event.target.value.toLowerCase())
+      )
+    );
+  };
+
+  return (
+    <>
+      <Container>
+        <Row className={classes.rowStyle}>
+          <Col className={`${classes.manageUsers} col-md-3`}>
+            <span className={classes.span}>Manage Applicants</span>
+          </Col>
+
+          <Col className={`${classes.col} col-md-6`}>
+            <input
+              type="text"
+              placeholder="Search Applicants"
+              className={classes.searchBar}
+              onChange={searchApplicantHandler}
+            />
+          </Col>
+        </Row>
+      </Container>
+
+      {applicantsData.length > 0 && (
+        <Container>
+          <div className={classes.tableBox}>
+            {showSpinner && <SpinnerComponent />}
+
+            <Table striped hover>
+              <thead>
+                <tr>
+                  <th>Job Title</th>
+                  <th>Resume</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {slice.map((applicantItem) => (
+                  <ManageApplicantItem
+                    key={applicantItem._id}
+                    applicantItem={applicantItem}
+                    setAction={setAction}
+                    token={token}
+                  />
+                ))}
+              </tbody>
+            </Table>
+          </div>
+
+          <TableFooter
+            range={range}
+            slice={slice}
+            setPage={setPage}
+            page={page}
+          />
+        </Container>
+      )}
+
+      {applicantsData.length === 0 && (
+        <h3 className="text-center fw-bold">No Applicant Data!</h3>
+      )}
+    </>
+  );
+};
+
+export default ManageJobApplicants;
