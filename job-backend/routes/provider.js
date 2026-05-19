@@ -119,4 +119,4 @@ router.patch(
   providerController.rejectApplicant
 );
 
-module.exports = router;
+module.exports = router; 
