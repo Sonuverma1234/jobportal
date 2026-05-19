@@ -1,5 +1,5 @@
 {
-  "SERVER_URL": "http://localhost:8000/",
+  "SERVER_URL": "https://jobportal-2-t6t3.onrender.com",
   "TITLE": {
     "APP_TITLE": "JOB HUNT",
     "LOGIN": "Login",
